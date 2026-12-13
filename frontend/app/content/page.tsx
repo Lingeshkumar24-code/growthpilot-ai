@@ -18,6 +18,16 @@ type Item = {
 
 type Version = { version: number; source: string; body: string; created_at: string };
 type AiStatus = { provider: string; configured: boolean; model: string | null; live_verified: boolean; note: string };
+type ViralKit = {
+  platform: string;
+  hooks: string[];
+  caption: string;
+  hashtags: string[];
+  mentions: string[];
+  best_time: string;
+  source: string;
+  model: string | null;
+};
 
 export default function ContentPage() {
   return (
@@ -35,8 +45,62 @@ function ContentView() {
   const [versions, setVersions] = useState<Version[]>([]);
   const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
   const [form, setForm] = useState({ title: "", content_type: "", audience: "", tone: "", keywords: "", cta: "" });
+  const [viralForm, setViralForm] = useState({ topic: "", platform: "instagram", audience: "", tone: "Bold & Viral", keywords: "" });
+  const [viralKit, setViralKit] = useState<ViralKit | null>(null);
+  const [viralBusy, setViralBusy] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  async function generateViral(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setViralBusy(true);
+    setError(null);
+    setCopied(null);
+    try {
+      const kit = await api<ViralKit>("/api/v1/content/viral-kit", {
+        method: "POST",
+        org: true,
+        body: JSON.stringify({
+          topic: viralForm.topic,
+          platform: viralForm.platform,
+          audience: viralForm.audience || undefined,
+          tone: viralForm.tone || undefined,
+          keywords: viralForm.keywords || undefined,
+        }),
+      });
+      setViralKit(kit);
+    } catch (err) {
+      setError(messageOf(err));
+    } finally {
+      setViralBusy(false);
+    }
+  }
+
+  function copyText(label: string, text: string) {
+    navigator.clipboard?.writeText(text);
+    setCopied(label);
+    window.setTimeout(() => setCopied(null), 2000);
+  }
+
+  async function saveKitAsDraft() {
+    if (!viralKit) return;
+    const typeMap: Record<string, string> = {
+      instagram: "instagram_caption",
+      linkedin: "linkedin_post",
+      facebook: "facebook_post",
+      youtube: "video_script",
+      x: "promo_message",
+    };
+    await run("/api/v1/content", "Saved viral caption as a content draft.", "POST", {
+      title: viralForm.topic || "Viral Social Post",
+      content_type: typeMap[viralKit.platform] ?? "instagram_caption",
+      audience: viralForm.audience || undefined,
+      tone: viralForm.tone || undefined,
+      keywords: viralForm.keywords || undefined,
+      body: viralKit.caption,
+    });
+  }
 
   const load = useCallback(async () => {
     try {
@@ -99,6 +163,103 @@ function ContentView() {
       </p>
       {notice && <p className="muted">{notice}</p>}
       {error && <p className="error">{error}</p>}
+
+      <section className="panel" style={{ marginTop: 16 }}>
+        <div className="row spread">
+          <div>
+            <p className="eyebrow">Reach &amp; Engagement Studio</p>
+            <h2 style={{ margin: "4px 0" }}>Viral Caption, Hashtags &amp; Mentions Generator</h2>
+          </div>
+          {copied && <span className="badge hot">Copied {copied}!</span>}
+        </div>
+        <form className="grid-2" onSubmit={generateViral} style={{ marginTop: 12 }}>
+          <label>
+            Topic / Offer
+            <input required value={viralForm.topic} onChange={(e) => setViralForm({ ...viralForm, topic: e.target.value })} placeholder="AI Lead Scoring for Small Businesses" />
+          </label>
+          <label>
+            Platform
+            <select value={viralForm.platform} onChange={(e) => setViralForm({ ...viralForm, platform: e.target.value })}>
+              <option value="instagram">Instagram</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="x">X / Twitter</option>
+              <option value="youtube">YouTube Shorts</option>
+              <option value="facebook">Facebook</option>
+            </select>
+          </label>
+          <label>
+            Target audience
+            <input value={viralForm.audience} onChange={(e) => setViralForm({ ...viralForm, audience: e.target.value })} placeholder="Founders & SaaS marketers" />
+          </label>
+          <label>
+            Tone
+            <select value={viralForm.tone} onChange={(e) => setViralForm({ ...viralForm, tone: e.target.value })}>
+              <option value="Bold & Viral">Bold &amp; Viral</option>
+              <option value="Friendly & Relatable">Friendly &amp; Relatable</option>
+              <option value="Luxury & Editorial">Luxury &amp; Editorial</option>
+              <option value="Educational & Tactical">Educational &amp; Tactical</option>
+            </select>
+          </label>
+          <label style={{ gridColumn: "1 / -1" }}>
+            Keywords (comma-separated)
+            <input value={viralForm.keywords} onChange={(e) => setViralForm({ ...viralForm, keywords: e.target.value })} placeholder="AI marketing, lead scoring, automation" />
+          </label>
+          <div>
+            <button className="primary" type="submit" disabled={viralBusy}>{viralBusy ? "Generating…" : "Generate Viral Kit"}</button>
+          </div>
+        </form>
+
+        {viralKit && (
+          <div className="viral-kit-grid" style={{ marginTop: 16 }}>
+            <div className="viral-box">
+              <div className="row spread">
+                <strong>Scroll-Stopping Hooks</strong>
+                <span className="muted">{viralKit.best_time}</span>
+              </div>
+              <ul className="list">
+                {viralKit.hooks.map((h, i) => (
+                  <li key={i}>{h}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="viral-box">
+              <div className="row spread">
+                <strong>Ready-to-Post Caption</strong>
+                <div className="row" style={{ gap: 6 }}>
+                  <button type="button" onClick={() => copyText("caption", viralKit.caption)}>Copy Caption</button>
+                  <button className="primary" type="button" onClick={saveKitAsDraft}>Save as Draft</button>
+                </div>
+              </div>
+              <pre className="viral-caption-pre">{viralKit.caption}</pre>
+            </div>
+
+            <div className="viral-box">
+              <div className="row spread">
+                <strong>Viral Hashtags ({viralKit.hashtags.length})</strong>
+                <button type="button" onClick={() => copyText("hashtags", viralKit.hashtags.join(" "))}>Copy Hashtags</button>
+              </div>
+              <div className="tag-cloud">
+                {viralKit.hashtags.map((tag) => (
+                  <button key={tag} type="button" className="tag-chip" onClick={() => copyText(tag, tag)}>{tag}</button>
+                ))}
+              </div>
+            </div>
+
+            <div className="viral-box">
+              <div className="row spread">
+                <strong>Viral @Mentions &amp; Tag Prompts</strong>
+                <button type="button" onClick={() => copyText("mentions", viralKit.mentions.join("\n"))}>Copy Mentions</button>
+              </div>
+              <ul className="list">
+                {viralKit.mentions.map((m, i) => (
+                  <li key={i}>{m}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </section>
 
       <div className="grid-2" style={{ marginTop: 16 }}>
         <section className="panel">

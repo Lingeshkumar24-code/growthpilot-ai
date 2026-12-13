@@ -175,36 +175,3 @@ def test_provider_status_reports_configuration_honestly(client):
 
 def test_template_provider_is_not_configured():
     assert TemplateProvider.configured is False
-
-
-def test_live_ai_requires_normal_auth_and_correct_access_code(client, monkeypatch):
-    code = "test-only-live-access-code-0123456789"
-    for key, value in {
-        "llm_provider": "openai_compatible",
-        "llm_base_url": "https://llm.example/v1",
-        "llm_api_key": FAKE_KEY,
-        "llm_model": "mock-model",
-        "llm_access_code": code,
-    }.items():
-        monkeypatch.setattr(llm.settings, key, value)
-
-    seen = []
-    provider = mock_provider(lambda request: seen.append(request) or chat_reply("Judge-only live draft."))
-    monkeypatch.setattr(llm, "OpenAICompatibleProvider", lambda *_args: provider)
-    owner = owner_headers(client, "judge-access@example.com")
-    header = "X-GrowthPilot-AI-Access"
-    assert client.get("/api/v1/content/ai-status", headers={header: code}).status_code == 401
-    for headers in [owner, {**owner, header: "bad-code"}]:
-        status = client.get("/api/v1/content/ai-status", headers=headers).json()
-        assert not status["configured"] and status["access_required"]
-        assert create_content(client, headers)["generation"]["source"] == "template"
-    assert not seen
-    unlocked = {**owner, header: code}
-    status = client.get("/api/v1/content/ai-status", headers=unlocked).json()
-    assert status["configured"] and not status["access_required"]
-    assert create_content(client, unlocked)["body"] == "Judge-only live draft."
-    assert len(seen) == 1
-    assert create_content(client, owner)["generation"]["source"] == "template"
-    monkeypatch.setattr(llm.settings, "llm_access_code", "")
-    assert create_content(client, unlocked)["generation"]["source"] == "template"
-    assert len(seen) == 1

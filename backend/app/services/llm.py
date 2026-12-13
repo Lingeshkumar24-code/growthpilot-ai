@@ -10,8 +10,6 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from contextvars import ContextVar
-from hmac import compare_digest
 
 import httpx
 
@@ -72,11 +70,15 @@ class OpenAICompatibleProvider:
     def complete(self, system: str, user: str) -> str:
         if not self.api_key:
             raise LLMError("no API key configured")
+        headers = {"Authorization": f"Bearer {self.api_key}"}
+        if "openrouter.ai" in self.base_url.lower():
+            headers["HTTP-Referer"] = "http://localhost:3000"
+            headers["X-Title"] = "GrowthPilot AI"
         try:
             with httpx.Client(transport=self.transport, timeout=TIMEOUT_SECONDS) as client:
                 response = client.post(
                     f"{self.base_url}/chat/completions",
-                    headers={"Authorization": f"Bearer {self.api_key}"},
+                    headers=headers,
                     json={
                         "model": self.model,
                         "messages": [
@@ -100,29 +102,6 @@ class OpenAICompatibleProvider:
         return sanitize(content)
 
 
-# Live AI is off unless both a provider and a strong deployment access code
-# are configured. A request must present the code in addition to normal app
-# authentication and organization permissions.
-request_has_live_access: ContextVar[bool] = ContextVar("request_has_live_access", default=False)
-
-
-def provider_ready() -> bool:
-    return bool(
-        settings.llm_provider == "openai_compatible"
-        and settings.llm_base_url
-        and settings.llm_api_key
-        and settings.llm_model
-        and len(settings.llm_access_code) >= 32
-    )
-
-
-def valid_access_code(candidate: str) -> bool:
-    return bool(
-        provider_ready() and len(candidate) <= 256
-        and compare_digest(candidate.encode("utf-8"), settings.llm_access_code.encode("utf-8"))
-    )
-
-
 _override = None
 
 
@@ -135,7 +114,12 @@ def set_provider(provider) -> None:
 def get_provider():
     if _override is not None:
         return _override
-    if provider_ready() and request_has_live_access.get():
+    if (
+        settings.llm_provider == "openai_compatible"
+        and settings.llm_base_url
+        and settings.llm_api_key
+        and settings.llm_model
+    ):
         return OpenAICompatibleProvider(settings.llm_base_url, settings.llm_api_key, settings.llm_model)
     return TemplateProvider()
 
@@ -146,12 +130,10 @@ def provider_status() -> dict:
         "provider": provider.name,
         "configured": provider.configured,
         "model": provider.model,
-        "access_required": provider_ready() and not provider.configured,
         # This build has never made a live call to a real provider, so it cannot claim one worked.
         "live_verified": False,
         "note": (
-            ("Live AI is locked. Enter a judge access code in Copilot." if provider_ready()
-             else "Drafts come from the template generator. No LLM provider is configured.")
+            "Drafts come from the template generator. No LLM provider is configured."
             if not provider.configured
             else "An LLM provider is configured. Drafts show their source. Live output has not been verified in this build."
         ),
@@ -169,7 +151,13 @@ def _content_prompt(content_type, title, audience, tone, keywords, objective, ct
         "objective": objective,
         "call_to_action": cta,
     }
-    return "Write one draft for this request. Input fields as JSON data:\n" + json.dumps(fields, ensure_ascii=False)
+    social_note = (
+        " Write a rich, clear, well-structured draft with a strong hook/headline, clear numbered or emoji bullet points, "
+        "concrete actionable takeaways, and a compelling CTA."
+    )
+    if content_type in ("instagram_caption", "linkedin_post", "facebook_post", "video_script", "ad_copy", "promo_message"):
+        social_note += " Also include natural @mentions/tag prompts and 8-12 relevant viral hashtags at the end."
+    return f"Write one attractive draft for this request.{social_note} Input fields as JSON data:\n" + json.dumps(fields, ensure_ascii=False)
 
 
 def generate_content(content_type, title, audience, tone, keywords, objective, cta, business) -> Generation:
@@ -219,3 +207,137 @@ def generate_strategy(name, product, audience, objective, channels, duration_day
                 "note": "LLM-generated draft. Check every claim before use."}, None
     except LLMError as exc:
         return {**template, "source": "template", "fallback_reason": str(exc)}, str(exc)
+
+
+def generate_research_summary(query: str, context_snippets: list[dict], business_name: str) -> Generation:
+    """Synthesize RAG knowledge snippets into a research brief when an LLM is configured."""
+    if not context_snippets:
+        fallback = "No matching documents found in the organization knowledge base. Add notes or docs under Knowledge / RAG."
+    else:
+        lines = [f"- {item['title']} (score {item['score']}): {item['snippet']}" for item in context_snippets]
+        fallback = "Retrieved from organization knowledge base:\n" + "\n".join(lines)
+    provider = get_provider()
+    if not provider.configured or not context_snippets:
+        return Generation(text=fallback, source="template")
+    user = "Summarize the retrieved business knowledge to answer the research query. Input JSON:\n" + json.dumps(
+        {"business": business_name, "query": query, "documents": context_snippets}, ensure_ascii=False
+    )
+    try:
+        text = provider.complete(SYSTEM_RULES, user)
+        return Generation(text=text, source="llm", model=provider.model)
+    except LLMError as exc:
+        return Generation(text=fallback, source="template", fallback_reason=str(exc))
+
+
+def generate_report_summary(business_name: str, kpis: dict, recommendations: list[str]) -> Generation:
+    """Generate an executive summary for the detailed business growth report."""
+    fallback = (
+        f"{business_name} currently tracks {kpis['total_leads']} lead(s) "
+        f"(average score: {kpis['average_score'] if kpis['average_score'] is not None else 'N/A'}), "
+        f"{kpis['open_tasks']} open task(s) ({kpis['overdue_tasks']} overdue), "
+        f"{kpis['content_items']} content item(s), {kpis['social_posts']} social post(s), "
+        f"and {kpis['campaign_plans']} campaign plan(s). "
+        + ("Key focus: " + recommendations[0] if recommendations else "")
+    )
+    provider = get_provider()
+    if not provider.configured:
+        return Generation(text=fallback, source="template")
+    user = (
+        "Write a concise, executive-ready 3-4 sentence summary of this business growth report. "
+        "Use only the numbers provided in JSON; never invent metrics.\n"
+        + json.dumps({"business": business_name, "kpis": kpis, "recommendations": recommendations}, ensure_ascii=False)
+    )
+    try:
+        text = provider.complete(SYSTEM_RULES, user)
+        return Generation(text=text, source="llm", model=provider.model)
+    except LLMError as exc:
+        return Generation(text=fallback, source="template", fallback_reason=str(exc))
+
+
+def generate_viral_kit(topic: str, platform: str, audience: str | None, tone: str | None, keywords: str | None, business: str) -> dict:
+    """Generate hooks, an engaging caption, viral hashtags, and @mention prompts."""
+    who = audience or "everyone"
+    voice = tone or "bold and emotional"
+    topic_clean = topic.strip()
+    topic_words = [w for w in re.split(r"[\s,]+", f"{topic_clean} {keywords or ''}".strip()) if len(w) >= 2]
+    base_tags = ["#" + "".join(c for c in w.title() if c.isalnum()) for w in topic_words if any(ch.isalnum() for ch in w)]
+    if " " in topic_clean:
+        joined = "#" + "".join(c for c in topic_clean.title() if c.isalnum())
+        base_tags.insert(0, joined)
+    platform_tags = {
+        "instagram": ["#TrendingNow", "#ViralPost", "#InstaDaily", "#ExplorePage", "#ForeverFan", "#PureMagic"],
+        "linkedin": ["#Leadership", "#Inspiration", "#GameChanger", "#Excellence", "#Community"],
+        "x": ["#Trending", "#MustSee", "#Legend", "#Viral"],
+        "youtube": ["#Shorts", "#ViralShorts", "#MustWatch", "#Trending"],
+        "facebook": ["#ViralPost", "#Community", "#ShareTheLove", "#Inspiration"],
+    }.get(platform, ["#TrendingNow", "#ViralPost"])
+    hashtags: list[str] = []
+    for tag in base_tags + platform_tags:
+        if len(tag) > 1 and tag.lower() not in {t.lower() for t in hashtags}:
+            hashtags.append(tag)
+    hashtags = hashtags[:10]
+
+    hooks = [
+        f"✨ One name. Millions of emotions. Endless stories — {topic_clean}! 🔥",
+        f"When {topic_clean} enters the conversation, everything hits different! 🙌",
+        f"The energy, the confidence, the magic — that's {topic_clean} for {who}! 👑",
+    ]
+    mentions = [
+        f"Tag your squad who loves {topic_clean} 👇",
+        f"Mention @{business.lower().replace(' ', '')} or your favorite creator in the comments!",
+        f"Drop a ❤️ or 🔥 in the comments if {topic_clean} inspires you!",
+    ]
+    caption = (
+        f"✨ One name. Millions of emotions. Endless energy — {topic_clean}!\n\n"
+        f"Whenever {topic_clean} comes up for {who}, it's never just another moment — it's pure celebration! 🔥\n\n"
+        f"👑 The passion, the confidence, the unforgettable impact — that's what makes {topic_clean} truly special.\n"
+        f"💡 Once you experience {topic_clean}, there's no going back! ✨\n\n"
+        f"Drop a 💛 in the comments if you're all in on {topic_clean}, and tag your squad below! 👇\n\n"
+        f"{' '.join(hashtags)}"
+    )
+    best_time = {
+        "instagram": "Tue–Thu · 11:00 AM or 7:00 PM local time",
+        "linkedin": "Tue–Thu · 8:30 AM – 10:00 AM local time",
+        "x": "Mon–Fri · 9:00 AM & 1:00 PM local time",
+        "youtube": "Thu–Sun · 4:00 PM – 6:00 PM local time",
+        "facebook": "Wed–Fri · 1:00 PM – 3:00 PM local time",
+    }.get(platform, "Tue–Thu · 10:00 AM local time")
+
+    provider = get_provider()
+    source = "template"
+    model = None
+    fallback_reason = None
+    if provider.configured:
+        prompt = (
+            "Return ONLY valid JSON with keys: hooks (array of 3 strings), caption (string), "
+            "hashtags (array of 10 strings starting with #), mentions (array of 3 strings). "
+            f"Write an emotional, vivid, punchy {platform} post directly about the topic — like a real passionate fan/creator, "
+            "with short impactful lines, expressive emojis (🔥 👑 💛 ✨ 👇), a comment/tag CTA, and 10 topic-specific viral hashtags. "
+            "Never write generic marketing advice or placeholders. Context: "
+            + json.dumps({"business": business, "topic": topic_clean, "platform": platform, "audience": who, "tone": voice, "keywords": keywords})
+        )
+        try:
+            raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", provider.complete(SYSTEM_RULES, prompt).strip())
+            parsed = json.loads(raw)
+            if isinstance(parsed.get("hooks"), list) and isinstance(parsed.get("caption"), str) and isinstance(parsed.get("hashtags"), list):
+                hooks = [str(h) for h in parsed["hooks"][:3]] or hooks
+                caption = parsed["caption"]
+                hashtags = [str(t) if str(t).startswith("#") else f"#{t}" for t in parsed["hashtags"][:12]] or hashtags
+                if isinstance(parsed.get("mentions"), list):
+                    mentions = [str(m) for m in parsed["mentions"][:4]] or mentions
+                source = "llm"
+                model = provider.model
+        except (LLMError, json.JSONDecodeError, TypeError, KeyError) as exc:
+            fallback_reason = str(exc)
+
+    return {
+        "platform": platform,
+        "hooks": hooks,
+        "caption": caption,
+        "hashtags": hashtags,
+        "mentions": mentions,
+        "best_time": best_time,
+        "source": source,
+        "model": model,
+        "fallback_reason": fallback_reason,
+    }

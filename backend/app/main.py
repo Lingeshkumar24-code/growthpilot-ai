@@ -1,18 +1,17 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401  (registers tables with Base)
 from app.api import (
-    agents, analytics, audit, auth, campaigns, content, invitations, leads, members, organizations,
-    outreach, pipeline, tasks,
+    agents, analytics, audit, auth, campaigns, content, integrations, invitations, knowledge, leads, members,
+    organizations, outreach, pipeline, tasks,
 )
 from app.core.config import settings
 from app.db import Base, engine
 from app.schemas import LeadScoreRequest
 from app.services.lead_scoring import score_lead
-from app.services.llm import request_has_live_access, valid_access_code
 
 
 @asynccontextmanager
@@ -27,21 +26,10 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "X-Organization-Id", "X-GrowthPilot-AI-Access"],
+    allow_headers=["Authorization", "Content-Type", "X-Organization-Id"],
 )
-
-
-@app.middleware("http")
-async def scope_live_ai_access(request: Request, call_next):
-    scoped = request_has_live_access.set(valid_access_code(request.headers.get("X-GrowthPilot-AI-Access", "")))
-    try:
-        return await call_next(request)
-    finally:
-        request_has_live_access.reset(scoped)
-
-
 for module in (auth, organizations, leads, audit, invitations, members, pipeline, tasks,
-               outreach, content, campaigns, analytics, agents):
+               outreach, content, campaigns, analytics, agents, knowledge, integrations):
     app.include_router(module.router)
 app.include_router(content.social_router)
 

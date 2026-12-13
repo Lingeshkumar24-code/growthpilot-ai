@@ -7,6 +7,7 @@ import { api, ApiError, clearSession } from "@/lib/api";
 import { buildLeadUpdate, draftFromLead, EMPTY_DRAFT, FACTOR_KEYS, FACTOR_LABELS, FactorKey, LeadDraft, LeadFormError } from "@/lib/leadForm";
 import { Activity, Lead, ScoreExplanation, Stage, STAGE_LABELS, STAGES, Task } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
+import { leadAvatarUrl } from "@/lib/avatar";
 
 type Paged<T> = { items: T[]; total: number };
 
@@ -166,11 +167,14 @@ export default function LeadDetailPage() {
         ) : (
           <>
             <div className="row spread">
-              <div>
-                <h1>{lead.name}</h1>
-                <p className="muted">
-                  {[lead.company, lead.email, lead.source].filter(Boolean).join(" · ") || "No contact details"}
-                </p>
+              <div className="row" style={{ gap: 14 }}>
+                <img src={leadAvatarUrl(lead.name, lead.company)} alt="" className="lead-avatar-lg" />
+                <div>
+                  <h1 style={{ margin: 0 }}>{lead.name}</h1>
+                  <p className="muted" style={{ margin: "4px 0 0" }}>
+                    {[lead.company, lead.email, lead.source].filter(Boolean).join(" · ") || "No contact details"}
+                  </p>
+                </div>
               </div>
               <label style={{ minWidth: 200 }}>
                 Stage

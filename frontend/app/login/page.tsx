@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { api, ApiError, startSession } from "@/lib/api";
+import { AiEyeTracker } from "@/components/AiEyeTracker";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,6 +35,11 @@ export default function LoginPage() {
   return (
     <main className="auth-wrap">
       <div className="panel">
+        <div className="auth-brand">
+          <img src="/logo-icon.png" alt="GrowthPilot AI" className="brand-logo" />
+          <span className="brand">GrowthPilot AI</span>
+        </div>
+        <AiEyeTracker compact />
         <h1>Sign in</h1>
         <form className="stack" onSubmit={onSubmit}>
           <label>

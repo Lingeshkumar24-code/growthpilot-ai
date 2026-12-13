@@ -2,6 +2,7 @@ import datetime as dt
 import json
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.rbac import CONTENT_READ, CONTENT_WRITE, require
@@ -70,6 +71,31 @@ def ai_status(membership: Membership = Depends(require(CONTENT_READ))) -> dict:
 @router.get("/types")
 def content_types(membership: Membership = Depends(require(CONTENT_READ))) -> dict:
     return {"types": list(CONTENT_TYPES)}
+
+
+class ViralKitIn(BaseModel):
+    topic: str = Field(min_length=2, max_length=200)
+    platform: str = Field("instagram", pattern="^(instagram|linkedin|x|youtube|facebook)$")
+    audience: str | None = Field(None, max_length=200)
+    tone: str | None = Field(None, max_length=80)
+    keywords: str | None = Field(None, max_length=300)
+
+
+@router.post("/viral-kit")
+def viral_kit(
+    payload: ViralKitIn,
+    membership: Membership = Depends(require(CONTENT_WRITE)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Generate scroll-stopping hooks, viral caption, hashtags, and @mentions."""
+    return llm.generate_viral_kit(
+        payload.topic,
+        payload.platform,
+        payload.audience,
+        payload.tone,
+        payload.keywords,
+        _business_name(db, membership.org_id),
+    )
 
 
 @router.post("", status_code=201)

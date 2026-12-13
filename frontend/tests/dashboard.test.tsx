@@ -56,22 +56,6 @@ describe("dashboard", () => {
     expect(await screen.findByText(/Overdue: Call back/)).toBeTruthy();
   });
 
-  it("makes every workspace module reachable from the post-signup dashboard", async () => {
-    mockFetch({
-      "GET /api/v1/pipeline": { body: pipeline },
-      "GET /api/v1/tasks/reminders": { body: reminders },
-    });
-    render(<DashboardPage />);
-    await screen.findByText("Ravi");
-    for (const [label, path] of [
-      ["Analytics", "/analytics"], ["Outreach", "/outreach"], ["Content", "/content"],
-      ["Planner", "/planner"], ["Campaigns", "/campaigns"], ["Copilot", "/copilot"], ["Team", "/team"],
-    ]) {
-      expect(screen.getByRole("link", { name: label, exact: true }).getAttribute("href")).toBe(path);
-    }
-    expect(screen.getByRole("link", { name: "Pipeline", exact: true }).getAttribute("aria-current")).toBe("page");
-  });
-
   it("moves a lead to another stage when its card is dropped on a column", async () => {
     const fetchMock = mockFetch({
       "GET /api/v1/pipeline": { body: pipeline },

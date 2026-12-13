@@ -1,0 +1,43 @@
+{
+  "name": "GrowthPilot AI - Daily Growth Copilot Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 24 }]
+        }
+      },
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.GROWTHPILOT_API_URL || 'http://host.docker.internal:8000'}}/api/v1/agents/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{$env.GROWTHPILOT_TOKEN}}" },
+            { "name": "X-Organization-Id", "value": "={{$env.GROWTHPILOT_ORG_ID}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"message\": \"Give me growth advice and prioritize my top leads for today\"}"
+      },
+      "name": "Run GrowthPilot Copilot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [[{ "node": "Run GrowthPilot Copilot", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {}
+}

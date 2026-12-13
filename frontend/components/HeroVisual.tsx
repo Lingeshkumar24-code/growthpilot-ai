@@ -1,9 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { GrowthEngine } from "@/components/GrowthEngine";
-import { prefersReducedMotion, prefersLightweightHero, supportsWebGL } from "@/lib/device";
+import { prefersReducedMotion, supportsWebGL } from "@/lib/device";
 
 // three.js is downloaded and started only after the page has loaded and the browser is idle.
 // The SVG diagram shows first, so the first paint and the first interaction are not competing with 3D setup.
@@ -46,27 +46,14 @@ export function whenIdleAfterLoad(callback: () => void): () => void {
   };
 }
 
-/** Graphics are optional; a renderer or a lazy-chunk failure must not crash the page. */
-export class HeroRenderBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  render() {
-    return this.state.failed ? <GrowthEngine /> : this.props.children;
-  }
-}
-
-/** Touch-first browsers keep the lightweight SVG. Desktop uses 3D if supported. */
+/** Shows the SVG diagram at first, then the 3D scene when WebGL works. Non-WebGL browsers keep the SVG. */
 export function HeroVisual() {
   const [mode, setMode] = useState<"checking" | "webgl" | "svg">("checking");
   const [reduced, setReduced] = useState(false);
   const [mountScene, setMountScene] = useState(false);
 
   useEffect(() => {
-    const webgl = !prefersLightweightHero() && supportsWebGL();
+    const webgl = supportsWebGL();
     setMode(webgl ? "webgl" : "svg");
     setReduced(prefersReducedMotion());
     if (!webgl) return undefined;
@@ -74,9 +61,5 @@ export function HeroVisual() {
   }, []);
 
   if (mode !== "webgl" || !mountScene) return <GrowthEngine />;
-  return (
-    <HeroRenderBoundary>
-      <HeroScene reduced={reduced} onContextLost={() => setMode("svg")} />
-    </HeroRenderBoundary>
-  );
+  return <HeroScene reduced={reduced} />;
 }

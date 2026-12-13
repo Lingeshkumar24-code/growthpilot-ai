@@ -20,7 +20,7 @@ function Core({ reduced }: { reduced: boolean }) {
   return (
     <mesh ref={mesh}>
       <icosahedronGeometry args={[0.75, 1]} />
-      <meshStandardMaterial color="#5c7cfa" emissive="#3b5bdb" emissiveIntensity={0.7} wireframe />
+      <meshStandardMaterial color="#262626" emissive="#111111" emissiveIntensity={0.65} wireframe />
     </mesh>
   );
 }
@@ -39,7 +39,7 @@ function Orbit({ reduced }: { reduced: boolean }) {
     () =>
       nodes.map((point) => {
         const geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), point]);
-        return new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: "#748ffc", transparent: true, opacity: 0.55 }));
+        return new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: "#737373", transparent: true, opacity: 0.55 }));
       }),
     [nodes],
   );
@@ -54,7 +54,7 @@ function Orbit({ reduced }: { reduced: boolean }) {
       {nodes.map((point, index) => (
         <mesh key={`node-${index}`} position={point}>
           <sphereGeometry args={[0.2, 24, 24]} />
-          <meshStandardMaterial color={index % 2 === 0 ? "#38d9a9" : "#da77f2"} emissive="#1b1f3a" />
+          <meshStandardMaterial color={index % 2 === 0 ? "#f5f0e6" : "#171717"} emissive="#111111" />
         </mesh>
       ))}
     </group>
@@ -67,7 +67,7 @@ function Particles() {
     for (let i = 0; i < positions.length; i += 1) positions[i] = (Math.random() - 0.5) * 9;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    return new THREE.Points(geometry, new THREE.PointsMaterial({ color: "#91a7ff", size: 0.03, transparent: true, opacity: 0.6 }));
+    return new THREE.Points(geometry, new THREE.PointsMaterial({ color: "#a3a3a3", size: 0.03, transparent: true, opacity: 0.6 }));
   }, []);
   return <primitive object={points} />;
 }
@@ -97,17 +97,7 @@ function CameraRig({ pointer, reduced }: { pointer: { current: Pointer }; reduce
   return null;
 }
 
-function OnContextLost({ fallback }: { fallback?: () => void }) {
-  const canvas = useThree((state) => state.gl.domElement);
-  useEffect(() => {
-    if (!fallback) return undefined;
-    canvas.addEventListener("webglcontextlost", fallback);
-    return () => canvas.removeEventListener("webglcontextlost", fallback);
-  }, [canvas, fallback]);
-  return null;
-}
-
-export default function HeroScene({ reduced = false, onContextLost }: { reduced?: boolean; onContextLost?: () => void }) {
+export default function HeroScene({ reduced = false }: { reduced?: boolean }) {
   const pointer = useRef<Pointer>({ x: 0, y: 0 });
   const container = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(true);
@@ -147,7 +137,6 @@ export default function HeroScene({ reduced = false, onContextLost }: { reduced?
         camera={{ position: [0, 0.6, 6.5], fov: 45 }}
         gl={{ antialias: true, alpha: true }}
       >
-        <OnContextLost fallback={onContextLost} />
         <ambientLight intensity={0.5} />
         <pointLight position={[4, 4, 4]} intensity={1.2} color="#91a7ff" />
         <Core reduced={reduced} />

@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ReactNode } from "react";
 import { clearSession } from "@/lib/api";
 import { useSession } from "@/lib/useSession";
-import { TourLaunchButton } from "@/components/TourLaunchButton";
-
-import { WorkspaceNav } from "@/components/WorkspaceNav";
+import { AiEyeTracker } from "@/components/AiEyeTracker";
+import { Sidebar } from "@/components/Sidebar";
 
 /** Signed-in frame: children only mount once a session exists. */
 export function AppShell({ title, children }: { title: string; children: ReactNode }) {
@@ -23,20 +21,15 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
   }
 
   return (
-    <>
-      <header className="topbar">
-        <Link href="/dashboard" className="brand">GrowthPilot AI</Link>
-        <WorkspaceNav />
-        <div className="row">
-          <span className="muted">{session.name || session.email}</span>
-          <TourLaunchButton />
-          <button onClick={signOut}>Sign out</button>
+    <div className="app-layout">
+      <Sidebar userLabel={session.name || session.email} onSignOut={signOut} />
+      <main className="app-main">
+        <div className="row spread" style={{ alignItems: "center" }}>
+          <h1>{title}</h1>
+          <AiEyeTracker compact />
         </div>
-      </header>
-      <main className="container">
-        <h1>{title}</h1>
         {children}
       </main>
-    </>
+    </div>
   );
 }

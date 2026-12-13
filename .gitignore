@@ -1,12 +1,25 @@
+# Secrets & local environment files (NEVER commit)
 .env
 .env.*
 !.env.example
-*.db
-*.sqlite*
-.venv/
+backend/.env
+frontend/.env.local
+
+# Python / Backend
 __pycache__/
+*.py[cod]
+.venv/
+*.db
+*.sqlite
+*.sqlite3
 .pytest_cache/
-node_modules/
-.next/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
 *.tsbuildinfo
-frontend/e2e/artifacts/
+
+# OS / IDE
+.DS_Store
+Thumbs.db

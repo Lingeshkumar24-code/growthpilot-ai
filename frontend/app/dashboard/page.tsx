@@ -7,8 +7,9 @@ import { api, ApiError, clearSession } from "@/lib/api";
 import { Pipeline, Reminders, STAGE_LABELS, Stage } from "@/lib/types";
 import { buildLeadPayload, EMPTY_DRAFT, FACTOR_KEYS, FACTOR_LABELS, LeadDraft, LeadFormError } from "@/lib/leadForm";
 import { useSession } from "@/lib/useSession";
-import { TourLaunchButton } from "@/components/TourLaunchButton";
-import { WorkspaceNav } from "@/components/WorkspaceNav";
+import { AiEyeTracker } from "@/components/AiEyeTracker";
+import { Sidebar } from "@/components/Sidebar";
+import { leadAvatarUrl } from "@/lib/avatar";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -19,6 +20,20 @@ export default function DashboardPage() {
   const [showForm, setShowForm] = useState(false);
   const [lead, setLead] = useState<LeadDraft>(EMPTY_DRAFT);
   const [dropTarget, setDropTarget] = useState<Stage | null>(null);
+  const [demoBusy, setDemoBusy] = useState(false);
+
+  async function loadDemo() {
+    setDemoBusy(true);
+    setError(null);
+    try {
+      await api("/api/v1/pipeline/demo", { method: "POST", org: true });
+      await load();
+    } catch (err) {
+      handleError(err);
+    } finally {
+      setDemoBusy(false);
+    }
+  }
 
   const handleError = useCallback(
     (err: unknown) => {
@@ -85,23 +100,20 @@ export default function DashboardPage() {
   }
 
   return (
-    <>
-      <header className="topbar">
-        <Link href="/dashboard" className="brand">GrowthPilot AI</Link>
-        <WorkspaceNav current="/dashboard" />
-        <div className="row">
-          <span className="muted">{session.name || session.email}</span>
-          <TourLaunchButton />
-          <button onClick={signOut}>Sign out</button>
-        </div>
-      </header>
-
-      <main className="container">
+    <div className="app-layout">
+      <Sidebar userLabel={session.name || session.email} onSignOut={signOut} />
+      <main className="app-main">
+        <AiEyeTracker />
         <div className="row spread">
           <h1>Pipeline {pipeline && <span className="muted">({pipeline.total} leads)</span>}</h1>
-          <button className="primary" data-tour="add-lead" onClick={() => setShowForm((open) => !open)}>
-            {showForm ? "Close" : "Add lead"}
-          </button>
+          <div className="row">
+            <button type="button" onClick={loadDemo} disabled={demoBusy}>
+              {demoBusy ? "Loading demo…" : "Load Demo Data"}
+            </button>
+            <button className="primary" data-tour="add-lead" onClick={() => setShowForm((open) => !open)}>
+              {showForm ? "Close" : "Add lead"}
+            </button>
+          </div>
         </div>
 
         {error && <p className="error">{error}</p>}
@@ -198,10 +210,15 @@ export default function DashboardPage() {
                       draggable
                       onDragStart={(event) => event.dataTransfer.setData("text/plain", card.id)}
                     >
-                      <Link href={`/leads/${card.id}`} className="name">
-                        {card.name}
-                      </Link>
-                      {card.company && <div className="muted">{card.company}</div>}
+                      <div className="card-head">
+                        <img src={leadAvatarUrl(card.name, card.company)} alt="" className="lead-avatar" />
+                        <div className="card-meta">
+                          <Link href={`/leads/${card.id}`} className="name">
+                            {card.name}
+                          </Link>
+                          {card.company && <div className="muted">{card.company}</div>}
+                        </div>
+                      </div>
                       {card.classification && (
                         <span className={`badge ${card.classification}`}>
                           {card.classification}
@@ -216,6 +233,6 @@ export default function DashboardPage() {
           </section>
         )}
       </main>
-    </>
+    </div>
   );
 }

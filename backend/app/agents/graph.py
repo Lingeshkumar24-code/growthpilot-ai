@@ -22,7 +22,7 @@ from app.core.rbac import (
     ANALYTICS_READ, CAMPAIGNS_WRITE, CONTENT_WRITE, LEADS_READ, OUTREACH_WRITE, ROLE_PERMISSIONS, CONTENT_READ,
 )
 from app.models import Campaign, ContentItem, ContentVersion, FollowUp, Lead, Membership, Organization, SocialPost, Task, utcnow
-from app.services import audit, llm
+from app.services import audit, llm, rag, scraper
 from app.services.lead_scoring import score_lead
 from app.services.templates import CONTENT_TYPES, followup_draft
 
@@ -35,6 +35,7 @@ SPECIALISTS: dict[str, dict[str, Any]] = {
     "social": {"permission": CONTENT_READ, "words": ("social", "linkedin", "instagram", "calendar")},
     "campaign": {"permission": CAMPAIGNS_WRITE, "words": ("campaign", "budget")},
     "analytics": {"permission": ANALYTICS_READ, "words": ("analytic", "conversion", "funnel", "metric", "chart")},
+    "research": {"permission": LEADS_READ, "words": ("research", "rag", "knowledge", "competitor", "market", "company info", "scrape", "website", "http://", "https://")},
     "growth_advisor": {"permission": ANALYTICS_READ, "words": ("grow", "advice", "recommend", "improve")},
     "lead_intelligence": {"permission": LEADS_READ, "words": ("lead", "prioritize", "priority", "contact")},
 }
@@ -202,10 +203,41 @@ def build_graph(db: Session, membership: Membership):
         return {"recommendations": advice, "basis": {"leads": len(leads), "overdue_tasks": overdue_count,
                                                     "draft_follow_ups": drafts, "unscored_leads": unscored}}, []
 
+    def research(state):
+        business = db.get(Organization, org_id)
+        scraped_info = None
+        url_match = re.search(r"https?://[^\s<>\"']+", state["message"])
+        if url_match:
+            try:
+                scraped = scraper.scrape_url(url_match.group(0))
+                doc = rag.index_document(
+                    db,
+                    org_id,
+                    membership.user_id,
+                    scraped["title"],
+                    "research",
+                    f"Source URL: {scraped['url']}\n\n{scraped['content']}",
+                )
+                audit.record(db, org_id, membership.user_id, "agent.research_scraped", "knowledge_document", doc.id, {"provider": scraped["provider"]})
+                db.commit()
+                scraped_info = {"url": scraped["url"], "title": scraped["title"], "provider": scraped["provider"], "document_id": doc.id}
+            except scraper.ScrapeError as exc:
+                scraped_info = {"url": url_match.group(0), "error": str(exc)}
+        snippets = rag.search_knowledge(db, org_id, state["message"], top_k=3)
+        summary = llm.generate_research_summary(state["message"], snippets, business.name if business else "Business")
+        return {
+            "summary": summary.text,
+            "source": summary.source,
+            "model": summary.model,
+            "fallback_reason": summary.fallback_reason,
+            "scraped": scraped_info,
+            "documents": snippets,
+        }, []
+
     handlers: dict[str, Callable] = {
         "lead_intelligence": lead_intelligence, "lead_scoring": lead_scoring, "follow_up": follow_up,
         "social": social, "campaign": campaign, "content": content, "analytics": analytics,
-        "growth_advisor": growth_advisor,
+        "growth_advisor": growth_advisor, "research": research,
     }
 
     def specialist(name: str, handler: Callable) -> Callable[[AgentState], dict]:

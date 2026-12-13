@@ -42,6 +42,32 @@ function CampaignsView() {
   const [form, setForm] = useState({ name: "", product: "", audience: "", objective: "", budget: "", duration: "30", channels: "Email:50, LinkedIn:30, Search:20" });
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [scrapeUrl, setScrapeUrl] = useState("");
+  const [scraping, setScraping] = useState(false);
+
+  async function scrapeForCampaign(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setScraping(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api<{ title: string; provider: string; preview: string }>(
+        "/api/v1/knowledge/scrape",
+        { method: "POST", org: true, body: JSON.stringify({ url: scrapeUrl, save_to_rag: true, source_type: "research" }) },
+      );
+      setForm((prev) => ({
+        ...prev,
+        product: prev.product || res.title,
+        objective: prev.objective || res.preview.slice(0, 180),
+      }));
+      setNotice(`Scraped "${res.title}" via ${res.provider}, indexed into RAG, and pre-filled campaign context.`);
+      setScrapeUrl("");
+    } catch (err) {
+      setError(messageOf(err));
+    } finally {
+      setScraping(false);
+    }
+  }
 
   const load = useCallback(async () => {
     try {
@@ -95,6 +121,20 @@ function CampaignsView() {
       <p className="panel muted">
         A campaign here is a plan: budget split, strategy template and timeline. This app never buys ads or spends money.
       </p>
+      <details className="panel" style={{ marginTop: 12 }}>
+        <summary><strong>Research Product or Competitor URL (Bright Data Web Scraper)</strong></summary>
+        <form className="row" onSubmit={scrapeForCampaign} style={{ marginTop: 10 }}>
+          <input
+            type="url"
+            required
+            placeholder="https://example.com/product"
+            value={scrapeUrl}
+            onChange={(e) => setScrapeUrl(e.target.value)}
+            style={{ flex: 1 }}
+          />
+          <button className="primary" type="submit" disabled={scraping}>{scraping ? "Scraping…" : "Scrape & Pre-fill"}</button>
+        </form>
+      </details>
       {notice && <p className="muted">{notice}</p>}
       {error && <p className="error">{error}</p>}
 

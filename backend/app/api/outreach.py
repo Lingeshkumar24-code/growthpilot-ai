@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.rbac import OUTREACH_APPROVE, OUTREACH_READ, OUTREACH_WRITE, require
 from app.db import get_db
 from app.models import FollowUp, Lead, Membership, Organization, Suppression, utcnow
-from app.services import audit
+from app.services import audit, mailer, webhooks
 from app.services.approval import ensure_independent_approver
 from app.services.templates import followup_draft
 
@@ -174,12 +174,22 @@ def send_draft(
     if suppressed is not None:
         raise HTTPException(status_code=422, detail="This address is on the suppression list")
 
-    item.status = "sent_mock"
-    item.transport = MOCK_TRANSPORT
+    transport, err = mailer.send_email(lead.email, item.subject, item.body)
+    if transport == "smtp":
+        item.status = "sent"
+        item.transport = "smtp"
+        msg = "Sent via configured SMTP transport."
+        audit_action = "followup.sent_smtp"
+    else:
+        item.status = "sent_mock"
+        item.transport = MOCK_TRANSPORT
+        msg = err or "Recorded by the mock transport. Nothing was sent to a real inbox."
+        audit_action = "followup.sent_mock"
     item.sent_at = utcnow()
-    audit.record(db, membership.org_id, membership.user_id, "followup.sent_mock", "follow_up", item.id)
+    audit.record(db, membership.org_id, membership.user_id, audit_action, "follow_up", item.id)
     db.commit()
-    return {**_serialize(item), "message": "Recorded by the mock transport. Nothing was sent to a real inbox."}
+    webhooks.dispatch_event(db, membership.org_id, "followup.sent", {"follow_up_id": item.id, "transport": item.transport})
+    return {**_serialize(item), "message": msg}
 
 
 @router.get("/suppression")
