@@ -121,3 +121,11 @@ The browser scripts use `puppeteer-core` with the Chromium binary from `@spartic
 Deploy the root Dockerfile as a free Render Web Service. It serves both the Next.js frontend and the FastAPI backend on the same hostname. Set a unique, random `JWT_SECRET` in Render. Verify `/health` before using the app.
 
 This free demo uses SQLite on an ephemeral disk: a restart, spin-down, or deploy can erase its data. Use sample data only. Template mode needs no API key, and external sends stay mocked. Do not enable a shared OpenRouter key on an instance with open registration. Restrict instance access and use a key with a spending limit before enabling live AI. Set `LLM_PROVIDER=openai_compatible`, `LLM_BASE_URL=https://openrouter.ai/api/v1`, `LLM_MODEL`, and `LLM_API_KEY` only in the backend runtime environment. Never put a real key in this repository.
+
+### Judge-only live AI
+1. Set a **new** OpenRouter key with a budget limit under Render → Environment as `LLM_API_KEY` (never in chat or GitHub).
+2. Set `LLM_PROVIDER=openai_compatible`, `LLM_BASE_URL=https://openrouter.ai/api/v1` and `LLM_MODEL=openrouter/free`. Free models may be rate-limited; templates remain available.
+3. Set `LLM_ACCESS_CODE` to a random value of at least 32 characters (for example, generate one locally with `python -c 'import secrets; print(secrets.token_urlsafe(32))'`). Share only the access code with judges privately. Never share the provider key.
+4. Sign in to GrowthPilot, open **Copilot → Live AI access**, and unlock that browser tab. Generate a sample draft and look for the **LLM** source label. Signing out or clicking **Lock live AI** removes access from that tab. Requests without the code remain in template mode even if a key is configured.
+
+For persistent deployment storage, set `DATABASE_URL` to the internal Render Postgres URL from the same region. The startup script applies migrations. If using free Render Postgres, export anything you want to keep before the database expires after 30 days.

@@ -10,6 +10,12 @@ export type Session = {
 // The bearer token lives in localStorage for this MVP. Moving it to an httpOnly
 // cookie set by the API is the planned hardening step.
 const SESSION_KEY = "growthpilot.session";
+const LIVE_ACCESS_KEY = "growthpilot.liveAccess";
+
+export function setLiveAccessCode(value: string): void {
+  if (value) window.sessionStorage.setItem(LIVE_ACCESS_KEY, value);
+  else window.sessionStorage.removeItem(LIVE_ACCESS_KEY);
+}
 
 export function saveSession(session: Session): void {
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -23,6 +29,7 @@ export function loadSession(): Session | null {
 
 export function clearSession(): void {
   window.localStorage.removeItem(SESSION_KEY);
+  setLiveAccessCode("");
 }
 
 export class ApiError extends Error {
@@ -60,6 +67,8 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   const session = loadSession();
   if (options.auth !== false && session) {
     headers.set("Authorization", `Bearer ${session.token}`);
+    const code = window.sessionStorage.getItem(LIVE_ACCESS_KEY);
+    if (options.org && code) headers.set("X-GrowthPilot-AI-Access", code);
   }
   if (options.org && session) {
     headers.set("X-Organization-Id", session.orgId);

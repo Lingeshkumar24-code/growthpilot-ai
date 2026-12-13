@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
+from contextvars import ContextVar
+from hmac import compare_digest
 
 import httpx
 
@@ -98,6 +100,29 @@ class OpenAICompatibleProvider:
         return sanitize(content)
 
 
+# Live AI is off unless both a provider and a strong deployment access code
+# are configured. A request must present the code in addition to normal app
+# authentication and organization permissions.
+request_has_live_access: ContextVar[bool] = ContextVar("request_has_live_access", default=False)
+
+
+def provider_ready() -> bool:
+    return bool(
+        settings.llm_provider == "openai_compatible"
+        and settings.llm_base_url
+        and settings.llm_api_key
+        and settings.llm_model
+        and len(settings.llm_access_code) >= 32
+    )
+
+
+def valid_access_code(candidate: str) -> bool:
+    return bool(
+        provider_ready() and len(candidate) <= 256
+        and compare_digest(candidate.encode("utf-8"), settings.llm_access_code.encode("utf-8"))
+    )
+
+
 _override = None
 
 
@@ -110,12 +135,7 @@ def set_provider(provider) -> None:
 def get_provider():
     if _override is not None:
         return _override
-    if (
-        settings.llm_provider == "openai_compatible"
-        and settings.llm_base_url
-        and settings.llm_api_key
-        and settings.llm_model
-    ):
+    if provider_ready() and request_has_live_access.get():
         return OpenAICompatibleProvider(settings.llm_base_url, settings.llm_api_key, settings.llm_model)
     return TemplateProvider()
 
@@ -126,10 +146,12 @@ def provider_status() -> dict:
         "provider": provider.name,
         "configured": provider.configured,
         "model": provider.model,
+        "access_required": provider_ready() and not provider.configured,
         # This build has never made a live call to a real provider, so it cannot claim one worked.
         "live_verified": False,
         "note": (
-            "Drafts come from the template generator. No LLM provider is configured."
+            ("Live AI is locked. Enter a judge access code in Copilot." if provider_ready()
+             else "Drafts come from the template generator. No LLM provider is configured.")
             if not provider.configured
             else "An LLM provider is configured. Drafts show their source. Live output has not been verified in this build."
         ),

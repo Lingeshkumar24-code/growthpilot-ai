@@ -1,15 +1,14 @@
 """Alembic environment. The database URL comes from DATABASE_URL, the same variable the app reads."""
 
-import os
-
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 import app.models  # noqa: F401  (registers every table on Base.metadata)
 from app.db import Base
+from app.core.config import database_url_from_env
 
 config = context.config
-config.set_main_option("sqlalchemy.url", os.environ.get("DATABASE_URL", "sqlite:///./growthpilot.db"))
+config.set_main_option("sqlalchemy.url", database_url_from_env().replace("%", "%%"))
 target_metadata = Base.metadata
 
 
