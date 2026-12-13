@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>GrowthPilot AI — Buildathon 2026 Project Documentation</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #111111;
+      background: #ffffff;
+      line-height: 1.55;
+      font-size: 10.5pt;
+      margin: 0;
+    }
+    .cover {
+      background: #f5efe2;
+      border: 2px solid #0f0f0f;
+      border-radius: 14px;
+      padding: 28px 30px;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+    .cover img { max-width: 340px; border-radius: 10px; margin-bottom: 12px; }
+    .cover h1 { margin: 8px 0 6px; font-size: 22pt; letter-spacing: -0.02em; }
+    .cover .sub { font-size: 11.5pt; color: #3f3f46; margin: 0 0 12px; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid #d8d0c0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 9.5pt;
+    }
+    h2 {
+      font-size: 14pt;
+      border-bottom: 2px solid #0f0f0f;
+      padding-bottom: 4px;
+      margin: 22px 0 10px;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 11.5pt; margin: 12px 0 6px; page-break-after: avoid; }
+    p, li { margin: 4px 0 6px; }
+    ul { padding-left: 20px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 9.5pt;
+    }
+    th, td {
+      border: 1px solid #d8d0c0;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f5efe2; font-weight: 700; }
+    pre {
+      background: #f5efe2;
+      border: 1px solid #d8d0c0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 8.8pt;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+    }
+    .shot-card {
+      border: 1px solid #d8d0c0;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 12px 0;
+      background: #faf8f4;
+      page-break-inside: avoid;
+    }
+    .shot-card img {
+      width: 100%;
+      border: 1px solid #d8d0c0;
+      border-radius: 6px;
+      display: block;
+    }
+    .shot-caption {
+      font-size: 9pt;
+      font-weight: 600;
+      margin-top: 6px;
+      color: #111111;
+    }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <img src="../frontend/public/logo.jpg" alt="GrowthPilot AI" />
+    <h1>GrowthPilot AI</h1>
+    <p class="sub">AI-Powered Business Growth &amp; Marketing Automation Platform</p>
+    <div class="meta-grid">
+      <div><strong>Submitted By:</strong> Lingesh Kumar M</div>
+      <div><strong>Event:</strong> Buildathon 2026 (SVC Tech AI Solutions Private Limited)</div>
+      <div><strong>Problem Statement:</strong> PS02 — AI-Powered Business Growth &amp; Marketing Automation Platform</div>
+      <div><strong>GitHub Repo:</strong> https://github.com/Lingeshkumar24-code/growthpilot-ai</div>
+      <div style="grid-column: 1 / -1;"><strong>Live Deployment:</strong> https://growthpilot-ai-lingesh.onrender.com/</div>
+    </div>
+  </div>
+
+  <h2>1. Project Overview</h2>
+  <p>
+    <strong>GrowthPilot AI</strong> is a full-stack, multi-tenant, AI-assisted business growth and marketing automation workspace designed for startups, agencies, and small-to-medium businesses. It unifies lead capture, explainable AI lead scoring, a 7-stage drag-and-drop sales pipeline, human-approved follow-up outreach, AI content and viral social caption generation, social calendar planning, multi-channel campaign planning, executive analytics reporting, web scraping, and a 9-agent LangGraph Copilot into a single cohesive platform.
+  </p>
+
+  <h2>2. Problem Statement</h2>
+  <p>
+    <strong>Problem Statement 02 (PS02): AI-Powered Business Growth &amp; Marketing Automation Platform.</strong>
+    Growing businesses struggle with fragmented tools: leads sit in spreadsheets without prioritization, sales reps miss follow-ups, marketing teams spend hours drafting captions and campaign plans from scratch, and decision-makers lack unified funnel analytics and competitor intelligence. Furthermore, blind AI automation risks sending unverified emails or fabricating claims.
+  </p>
+
+  <h2>3. Proposed Solution</h2>
+  <p>GrowthPilot AI solves these challenges through a unified, human-in-the-loop growth engine:</p>
+  <ul>
+    <li><strong>Intelligent Lead Management &amp; Explainable AI Scoring:</strong> Tracks leads across 7 stages (<code>New</code> → <code>Won</code>/<code>Lost</code>) and computes a transparent 0–100 score (<code>hot</code>, <code>warm</code>, <code>cold</code>) with point-by-point factor explanations.</li>
+    <li><strong>Automated Follow-Up Assistant:</strong> Generates personalized follow-up drafts with mandatory two-person approval and suppression checks before SMTP/Gmail or mock delivery.</li>
+    <li><strong>AI Content &amp; Viral Reach Studio:</strong> Generates 13 content types plus a dedicated Viral Kit (scroll-stopping hooks, emoji storytelling captions, clickable hashtags, and <code>@mentions</code>).</li>
+    <li><strong>Social Media Planner &amp; Campaign Generator:</strong> Monthly post scheduling calendar and multi-channel budget allocation with funnel/KPI strategy.</li>
+    <li><strong>Business Analytics &amp; Executive Reports:</strong> Real-time funnel charts and one-click detailed reports exportable as Markdown or Print/PDF.</li>
+    <li><strong>9-Agent LangGraph Copilot + RAG + Bright Data:</strong> Routes user queries to 9 specialized agents, scrapes competitor/product URLs into a vector knowledge base (RAG), and includes an interactive Three.js 3D Robot Page Assistant.</li>
+  </ul>
+
+  <h2>4. System Architecture</h2>
+  <pre>
+Next.js 14 + React 18 Dashboard (Cream · Black · White Theme + Three.js 3D Robot Assistant)
+        │  HTTPS / REST JSON (X-Organization-Id + JWT Bearer Auth)
+        ▼
+FastAPI Backend (/api/v1/*)
+        ├──► LangGraph AI Supervisor (/api/v1/agents/run)
+        │       ├── lead_intelligence   ├── lead_scoring       ├── follow_up
+        │       ├── content             ├── social             ├── campaign
+        │       ├── analytics           ├── research (RAG)     └── growth_advisor
+        ├──► PostgreSQL + pgvector / SQLite (Multi-tenant Business Data + RAG Vector Store)
+        ├──► OpenRouter LLM (openai_compatible) + Bright Data Web Scraper (/api/v1/knowledge/scrape)
+        └──► n8n Scheduled Workflows + HMAC Webhooks + CRM Sync + SMTP/Gmail Mailer
+  </pre>
+
+  <h2>5. Technologies and Tools Used</h2>
+  <table>
+    <thead><tr><th>Layer</th><th>Technologies &amp; Tools</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Frontend</strong></td><td>Next.js 14.2 (App Router, Standalone), React 18, TypeScript, Three.js / React Three Fiber, Custom CSS</td></tr>
+      <tr><td><strong>Backend</strong></td><td>Python 3.12, FastAPI, SQLAlchemy 2.x, Alembic Migrations, Pydantic v2, httpx, PyJWT (PBKDF2-SHA256)</td></tr>
+      <tr><td><strong>AI &amp; Orchestration</strong></td><td>LangGraph StateGraph (9 Specialist Nodes), OpenRouter API (Gemma 4 26B / OpenAI-compatible), Portable 64-dim RAG Vector Index</td></tr>
+      <tr><td><strong>Automation &amp; Scraping</strong></td><td>Bright Data Web Unlocker API, n8n Workflow Templates, Outbound HMAC-SHA256 Webhooks, SMTP/Gmail</td></tr>
+      <tr><td><strong>Database &amp; DevOps</strong></td><td>PostgreSQL + pgvector (Render / Docker Compose), SQLite (local/test), Docker, Render Cloud</td></tr>
+      <tr><td><strong>Testing</strong></td><td>Pytest (134 backend tests), Vitest + Testing Library (59 frontend tests), Puppeteer + Chrome E2E</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6. Implementation Methodology</h2>
+  <ul>
+    <li><strong>Multi-Tenant RBAC Architecture:</strong> Every database record is isolated by <code>org_id</code> and verified via <code>X-Organization-Id</code> and role permissions (<code>owner</code>, <code>admin</code>, <code>marketing_manager</code>, <code>sales_rep</code>, <code>analyst</code>).</li>
+    <li><strong>Schema-Driven Migrations:</strong> Managed via Alembic (<code>0001_baseline</code>, <code>0002_leads_created_index</code>, <code>0003_knowledge_and_webhooks</code>).</li>
+    <li><strong>Safe AI Fallbacks:</strong> All AI features (OpenRouter LLM, Bright Data scraping, SMTP mail) gracefully fall back to deterministic templates/HTTP/mock transport when external keys are absent or rate-limited.</li>
+    <li><strong>Test-Driven Verification:</strong> 134 backend tests and 59 frontend tests run without paid external calls using mock transports.</li>
+  </ul>
+
+  <h2>7. AI / ML Model Details</h2>
+  <ul>
+    <li><strong>LangGraph Supervisor Graph:</strong> Single-turn compiled <code>StateGraph</code> with recursion limit 6 (<code>supervisor → specialist → END</code>). Uses keyword rules with optional OpenRouter LLM intent classification (<code>google/gemma-4-26b-a4b-it:free</code>).</li>
+    <li><strong>Explainable Lead Scoring Model:</strong> Weighted linear heuristic across 5 normalized factors (<code>profile_fit</code>, <code>engagement</code>, <code>purchase_intent</code>, <code>budget_suitability</code>, <code>recent_activity</code>), returning 0–100 score, classification (<code>hot</code> ≥ 75, <code>warm</code> ≥ 45, <code>cold</code> &lt; 45), and per-factor point contributions.</li>
+    <li><strong>RAG Vector Retrieval:</strong> Deterministic 64-dimensional normalized n-gram/word vector embeddings stored in <code>knowledge_documents</code> with cosine similarity ranking for the <code>research</code> agent.</li>
+  </ul>
+
+  <h2>8. Dataset Information</h2>
+  <p>
+    GrowthPilot AI operates on live, organization-scoped operational data created by users, imported via CSV, synced from external CRMs, or scraped from public web pages. For immediate evaluation, a built-in <strong>1-click Demo Workspace Loader</strong> (<code>POST /api/v1/pipeline/demo</code>) seeds 7 realistic B2B leads across all 7 pipeline stages, 2 tasks (including 1 overdue reminder), follow-up and content drafts, a scheduled social post, a Q1 campaign plan, and an ICP RAG knowledge document.
+  </p>
+
+  <h2>9. API Integrations</h2>
+  <ul>
+    <li><strong>OpenRouter API:</strong> OpenAI-compatible chat completions (<code>/chat/completions</code>) for content generation, viral kits, campaign strategies, research synthesis, and executive report summaries.</li>
+    <li><strong>Bright Data Web Unlocker:</strong> <code>POST https://api.brightdata.com/request</code> (via <code>POST /api/v1/knowledge/scrape</code>) with SSRF protection and automatic RAG indexing.</li>
+    <li><strong>n8n &amp; Webhooks:</strong> Outbound HMAC-SHA256 signed webhooks (<code>/api/v1/integrations/webhooks</code>), inbound lead webhook (<code>/api/v1/integrations/webhooks/inbound/lead</code>), CRM bulk sync (<code>/api/v1/integrations/crm/sync</code>), and <code>n8n/workflows/growthpilot-daily-digest.json</code>.</li>
+    <li><strong>SMTP / Gmail Transport:</strong> Configurable TLS SMTP delivery in <code>backend/app/services/mailer.py</code> for approved follow-ups.</li>
+  </ul>
+
+  <div class="page-break"></div>
+  <h2>10. Screenshots of the Application</h2>
+
+  <div class="shot-card">
+    <img src="screenshots/01-landing.png" alt="Landing Page" />
+    <div class="shot-caption">Figure 1: Landing Page (/) — Cream · Black · White theme, logo, 3D hero, and 8 platform capabilities.</div>
+  </div>
+  <div class="shot-card">
+    <img src="screenshots/03-dashboard-pipeline.png" alt="Pipeline Dashboard" />
+    <div class="shot-caption">Figure 2: Sales Pipeline (/dashboard) — 7-stage Kanban board with generated lead avatars, AI scores, and sidebar.</div>
+  </div>
+  <div class="shot-card">
+    <img src="screenshots/04-robot-assistant.png" alt="3D Robot Assistant" />
+    <div class="shot-caption">Figure 3: Three.js 3D Robot &amp; Click-to-Chat Page Assistant guiding users on the active screen.</div>
+  </div>
+  <div class="shot-card">
+    <img src="screenshots/06-outreach-mail.png" alt="Follow-up Outreach" />
+    <div class="shot-caption">Figure 4: Automated Follow-up Assistant (/outreach) — Drafted follow-up mail with two-person approval workflow.</div>
+  </div>
+  <div class="shot-card">
+    <img src="screenshots/07-content-msdhoni.png" alt="Content Studio Viral Kit" />
+    <div class="shot-caption">Figure 5: Content Studio (/content) — Viral Caption, Hashtags &amp; Mentions Generator (MS Dhoni example).</div>
+  </div>
+  <div class="shot-card">
+    <img src="screenshots/09-campaigns-scraper.png" alt="Campaigns and Bright Data" />
+    <div class="shot-caption">Figure 6: AI Campaign Generator &amp; Bright Data Web Scraper (/campaigns).</div>
+  </div>
+  <div class="shot-card">
+    <img src="screenshots/10-analytics-report.png" alt="Analytics and Report" />
+    <div class="shot-caption">Figure 7: Business Analytics &amp; Detailed Executive Report (/analytics) with Markdown &amp; PDF export.</div>
+  </div>
+  <div class="shot-card">
+    <img src="screenshots/11-copilot-rag.png" alt="LangGraph Copilot and RAG" />
+    <div class="shot-caption">Figure 8: 9-Agent LangGraph Copilot &amp; RAG Knowledge Base (/copilot).</div>
+  </div>
+
+  <h2>11. Challenges Faced</h2>
+  <ul>
+    <li><strong>Deployment &amp; Dependency Parity:</strong> Ensuring Next.js standalone builds bundle static <code>public/</code> assets, proxy <code>/api/v1/*</code> internally, and include <code>psycopg-binary</code> for Render PostgreSQL while staying SQLite-compatible locally.</li>
+    <li><strong>Deterministic AI Fallbacks:</strong> Handling free-tier LLM rate limits (HTTP 429) gracefully without breaking user workflows, while keeping generated social copy vivid and topic-specific.</li>
+    <li><strong>Multi-Tenant Isolation &amp; Safety:</strong> Enforcing strict organization scoping, independent approver checks on follow-up emails, and SSRF validation on web scraping URLs.</li>
+  </ul>
+
+  <h2>12. Future Enhancements</h2>
+  <ul>
+    <li>Native OAuth2 direct publishing integrations for LinkedIn, Instagram Graph API, and X.</li>
+    <li>Live ad-network spend connectors (Google Ads, Meta Ads) for automated ROI attribution.</li>
+    <li>Multi-turn conversational memory and streaming responses inside the LangGraph Copilot.</li>
+    <li>Dedicated mobile companion app for instant hot-lead notifications.</li>
+  </ul>
+</body>
+</html>
