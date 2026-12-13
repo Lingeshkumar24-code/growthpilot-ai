@@ -97,7 +97,17 @@ function CameraRig({ pointer, reduced }: { pointer: { current: Pointer }; reduce
   return null;
 }
 
-export default function HeroScene({ reduced = false }: { reduced?: boolean }) {
+function OnContextLost({ fallback }: { fallback?: () => void }) {
+  const canvas = useThree((state) => state.gl.domElement);
+  useEffect(() => {
+    if (!fallback) return undefined;
+    canvas.addEventListener("webglcontextlost", fallback);
+    return () => canvas.removeEventListener("webglcontextlost", fallback);
+  }, [canvas, fallback]);
+  return null;
+}
+
+export default function HeroScene({ reduced = false, onContextLost }: { reduced?: boolean; onContextLost?: () => void }) {
   const pointer = useRef<Pointer>({ x: 0, y: 0 });
   const container = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(true);
@@ -137,6 +147,7 @@ export default function HeroScene({ reduced = false }: { reduced?: boolean }) {
         camera={{ position: [0, 0.6, 6.5], fov: 45 }}
         gl={{ antialias: true, alpha: true }}
       >
+        <OnContextLost fallback={onContextLost} />
         <ambientLight intensity={0.5} />
         <pointLight position={[4, 4, 4]} intensity={1.2} color="#91a7ff" />
         <Core reduced={reduced} />
