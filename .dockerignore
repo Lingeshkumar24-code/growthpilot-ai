@@ -1,0 +1,10 @@
+.git
+**/.env
+**/.env.*
+**/node_modules
+**/.next
+**/__pycache__
+**/.pytest_cache
+**/.venv
+**/*.db
+frontend/e2e/artifacts

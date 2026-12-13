@@ -1,0 +1,201 @@
+{
+  "base": "http://localhost:3000",
+  "ranAt": "2026-12-13T02:13:19.553Z",
+  "total": 38,
+  "passed": 38,
+  "failed": 0,
+  "pageErrors": [],
+  "heroMode": "webgl",
+  "results": [
+    {
+      "name": "landing page renders on desktop without overflow",
+      "status": "pass",
+      "ms": 2106
+    },
+    {
+      "name": "landing page renders on mobile without overflow",
+      "status": "pass",
+      "ms": 2286
+    },
+    {
+      "name": "register an owner account",
+      "status": "pass",
+      "ms": 2038
+    },
+    {
+      "name": "add a lead with scoring factors and see its score",
+      "status": "pass",
+      "ms": 834
+    },
+    {
+      "name": "lead detail shows score and timeline",
+      "status": "pass",
+      "ms": 1214
+    },
+    {
+      "name": "drag a lead card to another pipeline stage",
+      "status": "pass",
+      "ms": 1011
+    },
+    {
+      "name": "change stage from the lead page",
+      "status": "pass",
+      "ms": 1258
+    },
+    {
+      "name": "add and complete a task",
+      "status": "pass",
+      "ms": 387
+    },
+    {
+      "name": "save a note to the timeline",
+      "status": "pass",
+      "ms": 302
+    },
+    {
+      "name": "invite a teammate and accept on a separate account",
+      "status": "pass",
+      "ms": 5607
+    },
+    {
+      "name": "owner changes a member's role",
+      "status": "pass",
+      "ms": 1156
+    },
+    {
+      "name": "analyst cannot see invite controls",
+      "status": "pass",
+      "ms": 1075
+    },
+    {
+      "name": "owner signs out and is redirected from protected pages",
+      "status": "pass",
+      "ms": 1798
+    },
+    {
+      "name": "owner signs back in on a phone-sized screen",
+      "status": "pass",
+      "ms": 3225
+    },
+    {
+      "name": "owner signs in again on desktop",
+      "status": "pass",
+      "ms": 1552
+    },
+    {
+      "name": "analytics page shows metrics from saved leads",
+      "status": "pass",
+      "ms": 1550
+    },
+    {
+      "name": "generate a follow-up template draft from a lead",
+      "status": "pass",
+      "ms": 1087
+    },
+    {
+      "name": "create a content draft from a template",
+      "status": "pass",
+      "ms": 1174
+    },
+    {
+      "name": "save a campaign plan with a budget split",
+      "status": "pass",
+      "ms": 1090
+    },
+    {
+      "name": "create a social draft on the planner",
+      "status": "pass",
+      "ms": 1353
+    },
+    {
+      "name": "landing hero renders the 3D scene or its static fallback",
+      "status": "pass",
+      "ms": 3791
+    },
+    {
+      "name": "guided tour moves between pages and highlights real controls",
+      "status": "pass",
+      "ms": 2342
+    },
+    {
+      "name": "lead detail shows the scoring breakdown",
+      "status": "pass",
+      "ms": 1214
+    },
+    {
+      "name": "analytics shows charts",
+      "status": "pass",
+      "ms": 1558
+    },
+    {
+      "name": "campaign plan shows its strategy",
+      "status": "pass",
+      "ms": 1071
+    },
+    {
+      "name": "social calendar month view places the scheduled post",
+      "status": "pass",
+      "ms": 1476
+    },
+    {
+      "name": "content version history lists saved versions",
+      "status": "pass",
+      "ms": 738
+    },
+    {
+      "name": "390px no horizontal overflow: /dashboard",
+      "status": "pass",
+      "ms": 1113
+    },
+    {
+      "name": "390px no horizontal overflow: /analytics",
+      "status": "pass",
+      "ms": 1446
+    },
+    {
+      "name": "390px no horizontal overflow: /outreach",
+      "status": "pass",
+      "ms": 1123
+    },
+    {
+      "name": "390px no horizontal overflow: /content",
+      "status": "pass",
+      "ms": 1109
+    },
+    {
+      "name": "390px no horizontal overflow: /planner",
+      "status": "pass",
+      "ms": 1148
+    },
+    {
+      "name": "390px no horizontal overflow: /campaigns",
+      "status": "pass",
+      "ms": 1069
+    },
+    {
+      "name": "390px no horizontal overflow: /team",
+      "status": "pass",
+      "ms": 1141
+    },
+    {
+      "name": "390px guided tour panel fits the screen and steps forward",
+      "status": "pass",
+      "ms": 1301
+    },
+    {
+      "name": "reduced motion: hero renders in static mode",
+      "status": "pass",
+      "ms": 5016
+    },
+    {
+      "name": "no WebGL: hero falls back to the static diagram",
+      "status": "pass",
+      "ms": 2149
+    },
+    {
+      "name": "instrumented speech: pause, resume, replay, mute and speed call the speech API",
+      "status": "pass",
+      "ms": 5097
+    }
+  ]
+}

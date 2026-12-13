@@ -1,0 +1,55 @@
+{
+  "ranAt": "2026-12-13T02:13:42.475Z",
+  "results": [
+    {
+      "name": "axe WCAG 2.2 AA: landing page (light)",
+      "status": "pass",
+      "detail": "0 violations"
+    },
+    {
+      "name": "axe WCAG 2.2 AA: landing page (dark)",
+      "status": "pass",
+      "detail": "0 violations"
+    },
+    {
+      "name": "keyboard: landing navigation reachable with Tab",
+      "status": "pass",
+      "detail": "Features | Roadmap | Sign in | Get Started Free | Get Started Free | Explore features | Get Started Free"
+    },
+    {
+      "name": "keyboard: focused elements show a visible focus ring",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "tour: starting moves keyboard focus into the tour panel",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "tour: exiting returns focus to the Guided tour button",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "axe WCAG 2.2 AA: guided tour open on dashboard",
+      "status": "pass",
+      "detail": "0 violations"
+    },
+    {
+      "name": "tour: live region announces only the step caption",
+      "status": "pass",
+      "detail": "[\"Leads move through seven stages. Drag a card to another colu\"]"
+    },
+    {
+      "name": "reduced motion: hero pixels stop changing over 1.5 s",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "control: full motion hero pixels DO change over 1.5 s (test is sensitive)",
+      "status": "pass",
+      "detail": ""
+    }
+  ]
+}

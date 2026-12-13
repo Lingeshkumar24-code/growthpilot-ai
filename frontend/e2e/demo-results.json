@@ -1,0 +1,69 @@
+{
+  "base": "http://localhost:3000",
+  "ranAt": "2026-12-13T02:12:08.683Z",
+  "passed": 12,
+  "failed": 0,
+  "pageErrors": [],
+  "steps": [
+    {
+      "name": "1. landing page loads and links to registration",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "2. register a disposable owner account",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "3. add a lead with scoring factors (Pipeline)",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "4. lead detail shows the scoring breakdown",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "5. guided tour starts, highlights a real control and steps forward",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "6. follow-up: template draft, approved by a teammate, mock send",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "7. content: generate a template draft and see its version history",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "8. social planner: save a draft and see the calendar",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "9. campaign: save a plan, see the budget split and strategy, nothing spent",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "10. analytics: charts render from the stored records",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "11. growth copilot routes a question to a specialist and shows its trace",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "12. live AI is off by default in this run",
+      "status": "pass",
+      "detail": ""
+    }
+  ]
+}

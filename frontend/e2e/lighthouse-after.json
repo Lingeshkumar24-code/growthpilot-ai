@@ -1,0 +1,38 @@
+{
+  "label": "after",
+  "runs": [
+    {
+      "performance": 77,
+      "tbt_ms": 1036.5,
+      "lcp_ms": 1821.857,
+      "fcp_ms": 796.857,
+      "si_ms": 1040.8080296508163,
+      "cls": 0.002539570873238854
+    },
+    {
+      "performance": 78,
+      "tbt_ms": 968.9999999999998,
+      "lcp_ms": 1782.1120000000003,
+      "fcp_ms": 775.1120000000001,
+      "si_ms": 1131.0244051965065,
+      "cls": 0.002539570873238854
+    },
+    {
+      "performance": 75,
+      "tbt_ms": 1290.9999999999995,
+      "lcp_ms": 1831.224,
+      "fcp_ms": 788.2239999999999,
+      "si_ms": 1248.8533355949253,
+      "cls": 0.002539570873238854
+    }
+  ],
+  "median": {
+    "performance": 77,
+    "tbt_ms": 1036.5,
+    "lcp_ms": 1821.857,
+    "fcp_ms": 788.2239999999999,
+    "si_ms": 1131.0244051965065,
+    "cls": 0.002539570873238854
+  },
+  "conditions": "Lighthouse 12.2.2, performance only, simulated throttling (default), headless Chromium 131 via @sparticuz/chromium, --disable-gpu, same server build, localhost:3000 next start"
+}

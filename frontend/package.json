@@ -1,0 +1,35 @@
+{
+  "name": "growthpilot-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^8.17.10",
+    "next": "15.5.29",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "^0.160.1"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^131.0.1",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.1.0",
+    "@types/node": "20.14.10",
+    "@types/react": "18.3.3",
+    "@types/react-dom": "18.3.0",
+    "@types/three": "^0.160.0",
+    "axe-core": "^4.10.2",
+    "jsdom": "^25.0.1",
+    "lighthouse": "^12.2.2",
+    "puppeteer-core": "^23.6.0",
+    "typescript": "5.5.4",
+    "vitest": "^2.1.9"
+  }
+}

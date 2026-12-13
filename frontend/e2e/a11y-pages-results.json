@@ -1,0 +1,116 @@
+{
+  "ranAt": "2026-12-13T02:14:07.518Z",
+  "rules": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "results": [
+    {
+      "viewport": "desktop-light",
+      "route": "/dashboard",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-light",
+      "route": "/analytics",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-light",
+      "route": "/outreach",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-light",
+      "route": "/content",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-light",
+      "route": "/planner",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-light",
+      "route": "/campaigns",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-light",
+      "route": "/team",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-dark",
+      "route": "/dashboard",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-dark",
+      "route": "/analytics",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-dark",
+      "route": "/outreach",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-dark",
+      "route": "/content",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-dark",
+      "route": "/planner",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-dark",
+      "route": "/campaigns",
+      "violations": []
+    },
+    {
+      "viewport": "desktop-dark",
+      "route": "/team",
+      "violations": []
+    },
+    {
+      "viewport": "phone-light",
+      "route": "/dashboard",
+      "violations": []
+    },
+    {
+      "viewport": "phone-light",
+      "route": "/analytics",
+      "violations": []
+    },
+    {
+      "viewport": "phone-light",
+      "route": "/outreach",
+      "violations": []
+    },
+    {
+      "viewport": "phone-light",
+      "route": "/content",
+      "violations": []
+    },
+    {
+      "viewport": "phone-light",
+      "route": "/planner",
+      "violations": []
+    },
+    {
+      "viewport": "phone-light",
+      "route": "/campaigns",
+      "violations": []
+    },
+    {
+      "viewport": "phone-light",
+      "route": "/team",
+      "violations": []
+    }
+  ]
+}
