@@ -28,12 +28,12 @@ const CAPABILITIES = [
   },
 ];
 
-const ROADMAP = [
-  "Follow-up drafts with human approval before anything is sent",
-  "Content studio and social media calendar",
-  "Campaign planning with budget allocation",
-  "Analytics dashboards and AI-written insights",
-  "Guided product tour with narration",
+const DEMO_STEPS = [
+  "Open the five-step guided tour from the pipeline, with captions and voice where supported.",
+  "Draft a follow-up and send it for teammate approval. Sending is simulated.",
+  "Create content drafts and plan social posts without publishing them.",
+  "Build a campaign with budget allocations and see activity in Analytics.",
+  "Ask Growth Copilot to prioritize leads and see which LangGraph specialist answered.",
 ];
 
 export default function HomePage() {
@@ -43,7 +43,7 @@ export default function HomePage() {
         <span className="brand">GrowthPilot AI</span>
         <nav className="row" aria-label="Main">
           <a href="#features">Features</a>
-          <a href="#roadmap">Roadmap</a>
+          <a href="#demo">Try the demo</a>
           <Link href="/login">Sign in</Link>
           <Link href="/register" className="button-link primary">Get Started Free</Link>
         </nav>
@@ -79,11 +79,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="roadmap" className="landing-section">
-          <h2>On the roadmap</h2>
-          <p className="muted">These are not available yet.</p>
+        <section id="demo" className="landing-section">
+          <h2>What to try in the demo</h2>
+          <p className="muted">Create a free account to try these features. Templates and rule-based Copilot routing work without an AI key.</p>
           <ul className="list">
-            {ROADMAP.map((item) => (
+            {DEMO_STEPS.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>

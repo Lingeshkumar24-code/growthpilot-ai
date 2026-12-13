@@ -8,6 +8,7 @@ import { Pipeline, Reminders, STAGE_LABELS, Stage } from "@/lib/types";
 import { buildLeadPayload, EMPTY_DRAFT, FACTOR_KEYS, FACTOR_LABELS, LeadDraft, LeadFormError } from "@/lib/leadForm";
 import { useSession } from "@/lib/useSession";
 import { TourLaunchButton } from "@/components/TourLaunchButton";
+import { WorkspaceNav } from "@/components/WorkspaceNav";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -86,9 +87,9 @@ export default function DashboardPage() {
   return (
     <>
       <header className="topbar">
-        <span className="brand">GrowthPilot AI</span>
+        <Link href="/dashboard" className="brand">GrowthPilot AI</Link>
+        <WorkspaceNav current="/dashboard" />
         <div className="row">
-          <Link href="/team">Team</Link>
           <span className="muted">{session.name || session.email}</span>
           <TourLaunchButton />
           <button onClick={signOut}>Sign out</button>

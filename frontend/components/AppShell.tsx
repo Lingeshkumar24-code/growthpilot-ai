@@ -7,16 +7,7 @@ import { clearSession } from "@/lib/api";
 import { useSession } from "@/lib/useSession";
 import { TourLaunchButton } from "@/components/TourLaunchButton";
 
-const NAV = [
-  { href: "/dashboard", label: "Pipeline" },
-  { href: "/analytics", label: "Analytics" },
-  { href: "/outreach", label: "Outreach" },
-  { href: "/content", label: "Content" },
-  { href: "/planner", label: "Planner" },
-  { href: "/campaigns", label: "Campaigns" },
-  { href: "/copilot", label: "Copilot" },
-  { href: "/team", label: "Team" },
-];
+import { WorkspaceNav } from "@/components/WorkspaceNav";
 
 /** Signed-in frame: children only mount once a session exists. */
 export function AppShell({ title, children }: { title: string; children: ReactNode }) {
@@ -35,11 +26,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
     <>
       <header className="topbar">
         <Link href="/dashboard" className="brand">GrowthPilot AI</Link>
-        <nav className="row" aria-label="Main">
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href}>{item.label}</Link>
-          ))}
-        </nav>
+        <WorkspaceNav />
         <div className="row">
           <span className="muted">{session.name || session.email}</span>
           <TourLaunchButton />

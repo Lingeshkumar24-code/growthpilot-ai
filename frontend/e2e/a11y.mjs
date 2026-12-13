@@ -94,7 +94,7 @@ for (const scheme of ["light", "dark"]) {
     order.push(info.text);
     if (!info.hasRing) visibleFocus = false;
   }
-  const expected = ["Features", "Roadmap", "Sign in", "Get Started Free"];
+  const expected = ["Features", "Try the demo", "Sign in", "Get Started Free"];
   const inOrder = expected.every((label) => order.some((item) => item.startsWith(label)));
   record("keyboard: landing navigation reachable with Tab", inOrder, order.join(" | "));
   record("keyboard: focused elements show a visible focus ring", visibleFocus);

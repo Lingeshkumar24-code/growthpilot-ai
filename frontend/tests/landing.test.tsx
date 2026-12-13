@@ -21,11 +21,12 @@ describe("landing page", () => {
     }
   });
 
-  it("describes only capabilities that exist, and labels the roadmap separately", () => {
+  it("shows working modules and states the demo entry requirements", () => {
     render(<HomePage />);
     expect(screen.getByRole("heading", { name: "Explainable lead scoring" })).toBeTruthy();
-    expect(screen.getByText("On the roadmap")).toBeTruthy();
-    expect(screen.getByText("These are not available yet.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "What to try in the demo" })).toBeTruthy();
+    expect(screen.getByText(/LangGraph specialist answered/)).toBeTruthy();
+    expect(screen.queryByText("These are not available yet.")).toBeNull();
   });
 
   it("does not claim testimonials, customer logos or statistics", () => {
