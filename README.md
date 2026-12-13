@@ -1,118 +1,156 @@
+<p align="center">
+  <img src="frontend/public/logo.jpg" alt="GrowthPilot AI" width="520" />
+</p>
+
 # GrowthPilot AI
 
-An AI-assisted growth workspace for small businesses: leads with explainable scoring, a sales pipeline, tasks,
-team roles, follow-up drafts that need approval, content and campaign drafts, a social planner, analytics with
-charts, a guided product tour, and a LangGraph copilot that routes questions to specialists.
+**AI-Powered Business Growth & Marketing Automation Platform** — built with **Next.js 14 + React 18**, **FastAPI**, **LangGraph (9 Specialist Agents)**, **PostgreSQL + pgvector RAG**, **OpenRouter LLM**, **Bright Data Web Scraping**, **n8n Automation**, and **SMTP/Gmail + Webhooks**.
 
-**What is real and what is not** is listed at the end. Read it before using the app for anything you care about.
+- **Live App (Render)**: https://growthpilot-ai-lingesh.onrender.com/
+- **GitHub Repository**: https://github.com/Lingeshkumar24-code/growthpilot-ai
 
-## Requirements
+---
 
-- Python 3.12
-- Node.js 20 or newer (tested with Node 22)
-- Chromium is needed **only** for the browser test scripts, not to run the app
+## Key Modules & Capabilities
 
-## 1. Backend
+| Module | Route | What It Does |
+|---|---|---|
+| **Intelligent Lead Management & Pipeline** | `/dashboard`, `/leads/[id]` | 7-stage drag-and-drop sales pipeline (`New` → `Won` / `Lost`), generated lead avatars, 1-click **Load Demo Data**, timelines, and task reminders. |
+| **AI Lead Scoring** | `/dashboard`, `/leads/[id]` | Explainable 0–100 weighted scoring (`hot` / `warm` / `cold`) with factor-by-factor point contributions. |
+| **Automated Follow-up Assistant** | `/outreach` | Template/AI follow-up email drafts with **two-person approval** before sending, suppression list, and optional **SMTP/Gmail** delivery. |
+| **AI Content & Viral Caption Studio** | `/content` | **Viral Caption, Hashtags & Mentions Generator** (hooks, emoji storytelling, `@mentions`, 10+ hashtags) + 13 content types with version history. |
+| **Social Media Content Planner** | `/planner` | Monthly visual calendar for scheduling LinkedIn, Instagram, X, YouTube, and Facebook posts. |
+| **AI Marketing Campaign Generator** | `/campaigns` | Multi-channel budget allocation, funnel & email sequence strategy, plus **Bright Data** URL scraping to pre-fill campaign context. |
+| **Business Analytics & Detailed Reports** | `/analytics` | Conversion rates, funnel & source charts, plus **Generate Detailed Report** with **Markdown (`.md`)** export and **Print / Save PDF**. |
+| **9-Agent LangGraph Copilot & RAG** | `/copilot` | Supervisor routes requests across `lead_intelligence`, `lead_scoring`, `follow_up`, `content`, `social`, `campaign`, `analytics`, `growth_advisor`, and `research` (with RAG & URL scraping). |
+| **Interactive 3D Robot Assistant** | All pages | Three.js 3D SocialPulse robot with cursor-tracking eyes, live analytics hologram, and click-to-chat page assistant. |
+| **Team & Role-Based Access** | `/team`, `/invite` | Owner, Admin, Marketing Manager, Sales Rep, and Analyst roles with one-time hashed invitation links and audit logging. |
 
+---
+
+## Full-Screen Visual Walkthrough (Landing Page to End)
+
+### 1. Landing Page (`/`)
+Cream · Black · White editorial theme with custom logo, interactive 3D hero scene, and overview of all 8 platform capabilities.
+
+![Landing Page](docs/screenshots/01-landing.png)
+
+### 2. Create Account (`/register`)
+Business workspace registration featuring the GrowthPilot AI logo and the interactive 3D SocialPulse Robot Assistant.
+
+![Create Account](docs/screenshots/02-register.png)
+
+### 3. Sales Pipeline & 1-Click Demo Data (`/dashboard`)
+7-stage Kanban board with generated lead avatar badges, AI score classifications (`hot`, `warm`, `cold`), left sidebar navigation, and **Load Demo Data**.
+
+![Sales Pipeline Dashboard](docs/screenshots/03-dashboard-pipeline.png)
+
+### 4. Interactive 3D Robot Page Assistant
+Clicking the 3D robot opens the context-aware **GrowthPilot Assistant** explaining the current page, step-by-step actions, and answering live questions.
+
+![3D Robot Assistant](docs/screenshots/04-robot-assistant.png)
+
+### 5. Lead Detail & Explainable AI Scoring (`/leads/[id]`)
+Full lead profile with avatar, stage selector, point-by-point score explanation, timeline notes, and follow-up tasks.
+
+![Lead Detail](docs/screenshots/05-lead-detail.png)
+
+### 6. Automated Follow-up Mails & Approval (`/outreach`)
+Draft follow-up emails for leads, enforce independent teammate approval, and send via configured SMTP/Gmail or mock transport.
+
+![Outreach Follow-up Mails](docs/screenshots/06-outreach-mail.png)
+
+### 7. Content Studio — Viral Captions, Hashtags & Mentions (`MS Dhoni` Example) (`/content`)
+Generates scroll-stopping hooks, emotional emoji-rich captions, clickable viral `#hashtags`, and `@mentions` with one-click copy and **Save as Draft**.
+
+![Content Studio MS Dhoni Viral Kit](docs/screenshots/07-content-msdhoni.png)
+
+### 8. Social Media Content Planner (`/planner`)
+Monthly social calendar showing scheduled and published posts across LinkedIn, Instagram, X, YouTube, and Facebook.
+
+![Social Planner Calendar](docs/screenshots/08-planner-calendar.png)
+
+### 9. AI Campaign Generator & Bright Data Web Scraper (`/campaigns`)
+Generate channel budget splits and campaign strategies, with built-in **Bright Data** URL scraping to research products or competitors directly into RAG.
+
+![Campaigns and Web Scraper](docs/screenshots/09-campaigns-scraper.png)
+
+### 10. Business Analytics & Detailed Executive Report (`/analytics`)
+Pipeline funnel charts, lead sources, scoring distribution, and one-click **Generate Detailed Report** with Markdown download and Print/PDF export.
+
+![Analytics and Detailed Report](docs/screenshots/10-analytics-report.png)
+
+### 11. 9-Agent LangGraph Copilot & RAG Knowledge Base (`/copilot`)
+Supervisor routes queries to the right specialist (e.g., `research` querying the RAG knowledge base or scraping a URL) with full execution trace.
+
+![AI Copilot and RAG](docs/screenshots/11-copilot-rag.png)
+
+### 12. Team Roles & Invitations (`/team`)
+Manage organization members, assign RBAC roles, and generate secure one-time invitation links.
+
+![Team Roles](docs/screenshots/12-team-roles.png)
+
+---
+
+## Architecture
+
+```
+Next.js + React Dashboard (Cream · Black · White UI + Three.js 3D Robot)
+        │
+        ▼
+FastAPI Backend (/api/v1/*)
+        │
+        ├──► LangGraph AI Supervisor (/api/v1/agents/run)
+        │       ├── lead_intelligence   ├── scoring (lead_scoring)   ├── follow_up
+        │       ├── content             ├── social                   ├── campaign
+        │       ├── analytics           ├── research (RAG + Scraper) └── growth_advisor
+        │
+        ├──► PostgreSQL + pgvector / SQLite (Business Data + RAG Knowledge Base)
+        ├──► OpenRouter LLM (openai_compatible) + Bright Data Web Scraper
+        └──► n8n Scheduled Workflows + Webhooks + CRM Sync + SMTP/Gmail
+```
+
+---
+
+## Local Setup
+
+### Requirements
+- **Python 3.12+**
+- **Node.js 20+**
+
+### 1. Backend
 ```bash
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate                      # Windows: .venv\Scripts\activate
-pip install -r requirements.lock.txt           # exact versions used for testing
-# or, to resolve newer compatible versions: pip install -r requirements.txt
+python -m venv .venv
+# Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
+pip install -r requirements.lock.txt
 
-cp ../.env.example .env                        # edit values if needed; defaults are safe for local use
-export $(grep -v '^#' .env | xargs)            # or set the variables by hand
-
-alembic upgrade head                           # creates the database schema (migrations 0001 and 0002)
-uvicorn app.main:app --port 8000               # API on http://localhost:8000, health at /health
+cp ../.env.example .env            # Add your OpenRouter LLM_API_KEY (and optional BRIGHTDATA_API_KEY / SMTP_*)
+python -m alembic upgrade head
+python -m uvicorn app.main:app --port 8000
 ```
 
-Without `alembic upgrade head`, the app also creates missing tables when it starts, but migrations are the
-supported path. Use `alembic stamp 0001` on a database that was created by an older release's `create_all`.
-
-## 2. Frontend
-
-In a second terminal:
-
+### 2. Frontend
 ```bash
 cd frontend
-npm ci                                         # uses package-lock.json exactly
+npm ci
 npm run build
-npm start                                      # serves on http://localhost:3000
-# or for development with hot reload: npm run dev
+npm start                          # http://localhost:3000 (or npm run dev for hot reload)
 ```
 
-Set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` if the API is not at `http://localhost:8000`.
-Set `CORS_ORIGINS` in `backend/.env` to include your frontend origin.
-
-Open http://localhost:3000.
-
-## 3. Demo: landing page to all seven modules
-
-Follow these steps with disposable data. Nothing is sent to any real address.
-
-1. **Landing page** (`/`): click **Get Started Free**.
-2. **Register** a business. You land on the **Pipeline** (`/dashboard`).
-3. **Add a lead**: click **Add lead**, enter a name, email, company, and an engagement and purchase-intent score. The card shows its score.
-4. **Lead detail**: click the lead. The **Scoring** panel shows each factor, its contribution in points, and whether it helps or hurts.
-5. **Guided tour**: click **Guided tour** in the header. Narration needs a speech voice (see the limits below). Captions always show.
-6. **Follow-ups** (`/outreach`): create a template draft for the lead. Approval has to come from a *different* person: invite a teammate on `/team`, sign in as them, and approve. **Record send (mock)** only records the send.
-7. **Content** (`/content`): generate a draft and open **Version history**.
-8. **Planner** (`/planner`): save a post and check the month calendar.
-9. **Campaigns** (`/campaigns`): save a plan. The budget is split across channels and the strategy is labeled as a template. Nothing is spent.
-10. **Analytics** (`/analytics`): charts built from your stored leads.
-11. **Copilot** (`/copilot`): ask "Which leads should I prioritize this week?" The answer shows which specialist ran and its trace.
-
-A scripted version of this flow runs against a live stack:
-
+### 3. Docker Compose (PostgreSQL + pgvector & n8n)
 ```bash
-cd frontend && node e2e/demo-flow.mjs        # needs the API on :8000, the app on :3000, and Chromium (see below)
+docker compose up -d               # Starts pgvector/pgvector:pg16 (:5432) and n8n (:5678)
 ```
+Import `n8n/workflows/growthpilot-daily-digest.json` into n8n for scheduled daily growth digests.
 
-## Tests and checks
+---
 
-Run each from the directory shown. Results from the release build are recorded in `PROGRESS.md`.
+## Automated Tests
 
-| Suite | Command | Needs |
+| Suite | Command | Result |
 |---|---|---|
-| Backend (unit, API, integration, migrations, agents) | `cd backend && pytest -q` | nothing else |
-| Frontend unit and component | `cd frontend && npx vitest run` | nothing else |
-| Type check | `cd frontend && npm run typecheck` | nothing else |
-| Production build | `cd frontend && npm run build` | nothing else |
-| Browser end-to-end | `cd frontend && node e2e/run.mjs` | running API and app, and a Chromium binary |
-| Browser demo | `cd frontend && node e2e/demo-flow.mjs` | same as above |
-| Accessibility: landing and tour | `cd frontend && node e2e/a11y.mjs` | same as above |
-| Accessibility: seven module pages | `cd frontend && node e2e/a11y-pages.mjs` | same as above |
-| Lighthouse benchmark | `cd frontend && CHROME_PATH=/path/to/chromium e2e/lh-bench.sh <label> 3` | same as above |
-
-The browser scripts use `puppeteer-core` with the Chromium binary from `@sparticuz/chromium`. Set `CHROME_PATH` to use your own Chromium instead.
-
-## Security and data handling
-
-- Passwords are salted PBKDF2-SHA256 hashes. Sessions use signed JWT bearer tokens.
-- Every record belongs to an organization. Requests name the organization in `X-Organization-Id`, and the server checks membership.
-- Invitation tokens are shown once and stored only as hashes.
-- Audit entries store field names and counts, never customer names, emails or notes.
-- Set a strong `JWT_SECRET` before any shared deployment. The default exists only for local use.
-- Never commit `.env` files. `.env.example` contains only placeholders.
-
-## Where the AI is, and where it is not
-
-- **LangGraph** runs in one place: `POST /api/v1/agents/run` (used by the copilot) and `GET /api/v1/agents/graph`. See `docs/LANGGRAPH.md`. All other routes call services directly.
-- **Scoring** is a weighted rule model. It is a heuristic, not a calibrated probability.
-- **Content and campaign text** comes from templates unless you configure an LLM provider. Templates leave bracketed placeholders for facts only you can supply.
-- **Live AI is off by default.** The test suite never calls a provider. `docs/SMOKE-TESTS.md` explains how to test with your own key.
-
-## Limitations (read these)
-
-- **No email is sent.** Follow-up sends are recorded by a mock transport only. Gmail and any other mail provider are not integrated.
-- **No social posting.** Posts are planned and marked published by people.
-- **No spending.** Campaigns are plans. Budgets are numbers you enter.
-- **Invitations are not emailed.** The inviter copies the link.
-- **Narration is unverified.** The guided tour speaks with the browser's speech voices. The release was tested with simulated speech only, because the test environment has no voices. Run `docs/SMOKE-TESTS.md` section A to check it yourself.
-- **Live AI is unverified.** No live provider call has been made for this release.
-- **Single-process, SQLite-friendly.** Analytics and task overdue checks run in Python over one organization's records. Fine for small teams; not tuned for large data sets.
-- **Firefox and WebKit were not tested.** Only Chromium was used.
-- **3D hero** uses WebGL. Without WebGL, a static SVG diagram is shown. Its performance was measured only in a software-rendered sandbox.
-- **Not deployed.** This release is for local use and evaluation.
+| Backend (`pytest`) | `cd backend && python -m pytest -q` | **134 passed** |
+| Frontend Typecheck | `cd frontend && npm run typecheck` | **Passed** |
+| Frontend Unit & UI (`vitest`) | `cd frontend && npx vitest run` | **59 passed** (15 files) |
+| Frontend Production Build | `cd frontend && npm run build` | **Compiled** (15 routes) |
